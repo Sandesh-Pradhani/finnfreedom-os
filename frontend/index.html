@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreedomOS - Financial Freedom Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: 700; color: var(--accent); }
+        .logo span { color: var(--text-primary); }
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        nav a:hover, nav a.active { color: var(--accent); }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .card h2 { font-size: 18px; margin-bottom: 16px; color: var(--text-primary); }
+        .card h3 { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+
+        /* Grid */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+
+        /* Metric */
+        .metric { text-align: center; padding: 16px; }
+        .metric-value { font-size: 28px; font-weight: 700; color: var(--accent); }
+        .metric-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .metric-positive { color: var(--success); }
+        .metric-negative { color: var(--danger); }
+
+        /* Forms */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: black; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab {
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .tab:hover { border-color: var(--accent); color: var(--accent); }
+        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* Results */
+        .result-section { display: none; }
+        .result-section.active { display: block; }
+
+        .recommendation {
+            padding: 12px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent);
+        }
+        .recommendation.critical { border-left-color: var(--danger); }
+        .recommendation.high { border-left-color: var(--warning); }
+        .recommendation.medium { border-left-color: var(--accent); }
+        .recommendation.low { border-left-color: var(--text-secondary); }
+
+        .recommendation h4 { font-size: 14px; margin-bottom: 4px; }
+        .recommendation p { font-size: 12px; color: var(--text-secondary); }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-secondary); font-weight: 600; }
+        td { color: var(--text-primary); }
+
+        /* Status badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-completed { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .badge-in-progress { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .badge-pending { background: rgba(148, 163, 184, 0.2); color: var(--text-secondary); }
+
+        /* Progress bar */
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Error */
+        .error {
+            padding: 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 8px;
+            color: var(--danger);
+            margin-bottom: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            nav a { margin-left: 12px; font-size: 12px; }
+        }
+
+        /* Phase card */
+        .phase-card {
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        .phase-card h4 { font-size: 14px; margin-bottom: 4px; }
+        .phase-card p { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+
+        .action-item {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+        .action-item::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .disclaimer {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Freedom<span>OS</span></div>
+            <nav>
+                <a href="#" class="active" onclick="showTab('dashboard')">Dashboard</a>
+                <a href="#" onclick="showTab('calculator')">Calculator</a>
+                <a href="#" onclick="showTab('simulator')">Simulator</a>
+                <a href="#" onclick="showTab('tax')">Tax</a>
+                <a href="#" onclick="showTab('roadmap')">Roadmap</a>
+                <a href="#" onclick="showTab('coach')">Coach</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs" id="tabNav">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('calculator')">🧮 Calculator</button>
+            <button class="tab" onclick="showTab('simulator')">🔮 Simulator</button>
+            <button class="tab" onclick="showTab('tax')">💰 Tax</button>
+            <button class="tab" onclick="showTab('roadmap')">🗺️ Roadmap</button>
+            <button class="tab" onclick="showTab('coach')">🎯 Coach</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="result-section active">
+            <div class="card">
+                <h2>Financial Dashboard</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Enter your financial details to get a complete picture of your financial health.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Monthly Income (₹)</label>
+                        <input type="number" id="dashIncome" value="100000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Expenses (₹)</label>
+                        <input type="number" id="dashExpenses" value="60000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Current Savings (₹)</label>
+                        <input type="number" id="dashSavings" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Current Investments (₹)</label>
+                        <input type="number" id="dashInvestments" value="200000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Debt (₹)</label>
+                        <input type="number" id="dashDebt" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="dashAge" value="30" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Emergency Fund (months)</label>
+                        <input type="number" id="dashEmergency" value="3" />
+                    </div>
+                    <div class="form-group">
+                        <label>Risk Profile</label>
+                        <select id="dashRisk">
+                            <option value="conservative">Conservative</option>
+                            <option value="balanced" selected>Balanced</option>
+                            <option value="aggressive">Aggressive</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runDashboard()">Analyze My Finances</button>
+            </div>
+            <div id="dashResults"></div>
+        </div>
+
+        <!-- Calculator -->
+        <div id="calculator" class="result-section">
+            <div class="card">
+                <h2>Financial Freedom Calculator</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Calculate your FI number, savings rate, and years to financial independence.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Annual Income (₹)</label>
+                        <input type="number" id="calcIncome" value="1200000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Expenses (₹)</label>
+                        <input type="number" id="calcExpenses" value="480000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Annual Savings (₹)</label>
+                        <input type="number" id="calcSavings" value="240000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Current Investments (₹)</label>
+                        <input type="number" id="calcInvestments" value="500000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Debt (₹)</label>
+                        <input type="number" id="calcDebt" value="0" />
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="calcAge" value="30" />
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runCalculator()">Calculate</button>
+            </div>
+            <div id="calcResults"></div>
+        </div>
+
+        <!-- Simulator -->
+        <div id="simulator" class="result-section">
+            <div class="card">
+                <h2>Scenario Simulator</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Simulate how different life decisions affect your FI timeline.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Annual Income (₹)</label>
+                        <input type="number" id="simIncome" value="1000000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Expenses (₹)</label>
+                        <input type="number" id="simExpenses" value="600000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Current Investments (₹)</label>
+                        <input type="number" id="simInvestments" value="500000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Savings (₹)</label>
+                        <input type="number" id="simSavings" value="400000" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Scenario Type</label>
+                    <select id="simType">
+                        <option value="increase_sip">Increase SIP</option>
+                        <option value="salary_increase">Salary Increase</option>
+                        <option value="expense_reduction">Expense Reduction</option>
+                        <option value="large_purchase">Large Purchase</option>
+                        <option value="windfall">Windfall</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Parameter Value (₹)</label>
+                        <input type="number" id="simParam" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Label</label>
+                        <input type="text" id="simLabel" value="My Scenario" />
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runSimulator()">Simulate</button>
+            </div>
+            <div id="simResults"></div>
+        </div>
+
+        <!-- Tax -->
+        <div id="tax" class="result-section">
+            <div class="card">
+                <h2>India Tax Calculator</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Calculate tax under old and new regimes with optimization suggestions.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Annual Income (₹)</label>
+                        <input type="number" id="taxIncome" value="1200000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Regime</label>
+                        <select id="taxRegime">
+                            <option value="new">New Regime</option>
+                            <option value="old">Old Regime</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Section 80C (₹)</label>
+                        <input type="number" id="tax80c" value="150000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Section 80D (₹)</label>
+                        <input type="number" id="tax80d" value="25000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>NPS 80CCD(1B) (₹)</label>
+                        <input type="number" id="taxNps" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Home Loan Interest (₹)</label>
+                        <input type="number" id="taxHome" value="0" />
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runTax()">Calculate Tax</button>
+                <button class="btn btn-outline" onclick="compareTax()" style="margin-left: 8px;">Compare Regimes</button>
+            </div>
+            <div id="taxResults"></div>
+        </div>
+
+        <!-- Roadmap -->
+        <div id="roadmap" class="result-section">
+            <div class="card">
+                <h2>Financial Freedom Roadmap</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Get a personalized 6-phase roadmap to financial independence.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Monthly Income (₹)</label>
+                        <input type="number" id="roadIncome" value="100000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Expenses (₹)</label>
+                        <input type="number" id="roadExpenses" value="60000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Current Savings (₹)</label>
+                        <input type="number" id="roadSavings" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Current Investments (₹)</label>
+                        <input type="number" id="roadInvestments" value="200000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Debt (₹)</label>
+                        <input type="number" id="roadDebt" value="100000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="roadAge" value="30" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="roadEmergency" /> Emergency fund established (3+ months)</label>
+                </div>
+                <button class="btn btn-primary" onclick="runRoadmap()">Generate Roadmap</button>
+            </div>
+            <div id="roadResults"></div>
+        </div>
+
+        <!-- Coach -->
+        <div id="coach" class="result-section">
+            <div class="card">
+                <h2>Financial Freedom Coach</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">Get a comprehensive financial coaching session combining all FreedomOS engines.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Monthly Income (₹)</label>
+                        <input type="number" id="coachIncome" value="100000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Expenses (₹)</label>
+                        <input type="number" id="coachExpenses" value="60000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Current Savings (₹)</label>
+                        <input type="number" id="coachSavings" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Current Investments (₹)</label>
+                        <input type="number" id="coachInvestments" value="200000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Debt (₹)</label>
+                        <input type="number" id="coachDebt" value="50000" />
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="coachAge" value="30" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Emergency Fund (months)</label>
+                        <input type="number" id="coachEmergency" value="3" />
+                    </div>
+                    <div class="form-group">
+                        <label>Risk Profile</label>
+                        <select id="coachRisk">
+                            <option value="conservative">Conservative</option>
+                            <option value="balanced" selected>Balanced</option>
+                            <option value="aggressive">Aggressive</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runCoach()">Start Coaching Session</button>
+            </div>
+            <div id="coachResults"></div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:8000';
+
+        function showTab(name) {
+            document.querySelectorAll('.result-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            document.querySelector(`.tab[onclick*="${name}"]`)?.classList.add('active');
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            document.querySelector(`nav a[onclick*="${name}"]`)?.classList.add('active');
+        }
+
+        function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+        function showLoading(containerId) {
+            document.getElementById(containerId).innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Calculating...</p>
+                </div>`;
+        }
+
+        function showError(containerId, msg) {
+            document.getElementById(containerId).innerHTML = `<div class="error">${msg}</div>`;
+        }
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(val);
+        }
+
+        function formatPercent(val) {
+            return (val * 100).toFixed(1) + '%';
+        }
+
+        // Dashboard
+        async function runDashboard() {
+            const container = 'dashResults';
+            showLoading(container);
+            try {
+                const payload = {
+                    monthly_income: getVal('dashIncome'),
+                    monthly_expenses: getVal('dashExpenses'),
+                    current_savings: getVal('dashSavings'),
+                    current_investments: getVal('dashInvestments'),
+                    total_debt: getVal('dashDebt'),
+                    age: getVal('dashAge'),
+                    risk_profile: document.getElementById('dashRisk').value,
+                    emergency_fund_months: getVal('dashEmergency'),
+                };
+
+                const [health, fi, roadmap] = await Promise.all([
+                    fetch(API + '/api/v1/advisor/finance', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }).then(r => r.json()),
+                    fetch(API + '/api/v1/fi-project/project', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+                        age: payload.age, income: payload.monthly_income * 12, expenses: payload.monthly_expenses * 12,
+                        savings: (payload.monthly_income - payload.monthly_expenses) * 12, investments: payload.current_investments, debt: payload.total_debt
+                    }) }).then(r => r.json()),
+                    fetch(API + '/api/v1/roadmap/generate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+                        monthly_income: payload.monthly_income, monthly_expenses: payload.monthly_expenses,
+                        current_savings: payload.current_savings, current_investments: payload.current_investments,
+                        total_debt: payload.total_debt, age: payload.age, has_emergency_fund: payload.emergency_fund_months >= 3
+                    }) }).then(r => r.json()),
+                ]);
+
+                document.getElementById(container).innerHTML = `
+                    <div class="grid-4">
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(fi.fi_number)}</div>
+                            <div class="metric-label">FI Number</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value ${fi.years_to_fi !== null ? 'metric-positive' : 'metric-negative'}">${fi.years_to_fi !== null ? fi.years_to_fi + ' yrs' : 'N/A'}</div>
+                            <div class="metric-label">Years to FI</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${formatPercent(fi.current_savings_rate)}</div>
+                            <div class="metric-label">Savings Rate</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(fi.current_net_worth)}</div>
+                            <div class="metric-label">Net Worth</div>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h2>Financial Health</h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 12px;">Overall: <strong>${health.overall_health}</strong></p>
+                            ${health.recommendations.slice(0, 3).map(r => `
+                                <div class="recommendation ${r.priority}">
+                                    <h4>${r.title}</h4>
+                                    <p>${r.description}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="card">
+                            <h2>Current Phase</h2>
+                            <p style="color: var(--accent); font-size: 16px; font-weight: 600;">${roadmap.current_phase}</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${roadmap.overall_progress * 100}%"></div>
+                            </div>
+                            <p style="color: var(--text-secondary); font-size: 12px;">Overall Progress: ${(roadmap.overall_progress * 100).toFixed(0)}%</p>
+                            <p style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">FI Timeline: ${roadmap.estimated_fi_timeline}</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Personalized Tips</h2>
+                        ${roadmap.personalized_tips.map(t => `<div class="action-item">${t}</div>`).join('')}
+                    </div>
+                    <div class="disclaimer">${health.disclaimer}</div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to load dashboard. Make sure the API server is running on port 8000.');
+            }
+        }
+
+        // Calculator
+        async function runCalculator() {
+            const container = 'calcResults';
+            showLoading(container);
+            try {
+                const payload = {
+                    age: getVal('calcAge'),
+                    income: getVal('calcIncome'),
+                    expenses: getVal('calcExpenses'),
+                    savings: getVal('calcSavings'),
+                    investments: getVal('calcInvestments'),
+                    debt: getVal('calcDebt'),
+                };
+                const res = await fetch(API + '/api/v1/fi-project/project', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                document.getElementById(container).innerHTML = `
+                    <div class="grid-4">
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(data.fi_number)}</div>
+                            <div class="metric-label">FI Number</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${data.years_to_fi !== null ? data.years_to_fi : '∞'}</div>
+                            <div class="metric-label">Years to FI</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${formatPercent(data.current_savings_rate)}</div>
+                            <div class="metric-label">Savings Rate</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(data.current_net_worth)}</div>
+                            <div class="metric-label">Net Worth</div>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h2>Sensitivity Analysis</h2>
+                            <table>
+                                <tr><th>Scenario</th><th>Years to FI</th></tr>
+                                <tr><td>Base Case</td><td>${data.sensitivity_analysis.base_case ?? 'N/A'}</td></tr>
+                                <tr><td>+1% Growth</td><td>${data.sensitivity_analysis.plus_1pct_growth ?? 'N/A'}</td></tr>
+                                <tr><td>-1% Growth</td><td>${data.sensitivity_analysis.minus_1pct_growth ?? 'N/A'}</td></tr>
+                                <tr><td>+10% Savings</td><td>${data.sensitivity_analysis.plus_10pct_savings ?? 'N/A'}</td></tr>
+                                <tr><td>-10% Savings</td><td>${data.sensitivity_analysis.minus_10pct_savings ?? 'N/A'}</td></tr>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <h2>Recommendations</h2>
+                            ${data.recommendations.map(r => `<div class="recommendation"><p>${r}</p></div>`).join('')}
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Assumptions Used</h2>
+                        <table>
+                            ${Object.entries(data.assumptions).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+                        </table>
+                    </div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to calculate. Ensure API server is running.');
+            }
+        }
+
+        // Simulator
+        async function runSimulator() {
+            const container = 'simResults';
+            showLoading(container);
+            try {
+                const param = getVal('simParam');
+                const type = document.getElementById('simType').value;
+                const label = document.getElementById('simLabel').value;
+
+                let params = {};
+                if (type === 'increase_sip') params = { monthly_increase: param / 12 };
+                else if (type === 'salary_increase') params = { annual_increase: param, savings_percent: 0.5 };
+                else if (type === 'expense_reduction') params = { annual_reduction: param };
+                else if (type === 'large_purchase') params = { cost: param, ongoing_monthly_cost: param * 0.01 };
+                else if (type === 'windfall') params = { amount: param, invest_percent: 0.8 };
+
+                const payload = {
+                    income: getVal('simIncome'),
+                    expenses: getVal('simExpenses'),
+                    investments: getVal('simInvestments'),
+                    savings: getVal('simSavings'),
+                    debt: 0,
+                    scenarios: [{ type, label, parameters: params }]
+                };
+                const res = await fetch(API + '/api/v1/simulations/what-if', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                const r = data.results[0];
+
+                document.getElementById(container).innerHTML = `
+                    <div class="grid-3">
+                        <div class="card metric">
+                            <div class="metric-value ${r.is_improvement ? 'metric-positive' : 'metric-negative'}">${r.fi_acceleration_years ? r.fi_acceleration_years + ' yrs' : r.fi_delay_years ? '-' + r.fi_delay_years + ' yrs' : 'No change'}</div>
+                            <div class="metric-label">FI Timeline Impact</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value ${r.net_worth_impact >= 0 ? 'metric-positive' : 'metric-negative'}">₹${formatCurrency(Math.abs(r.net_worth_impact))}</div>
+                            <div class="metric-label">Net Worth Impact</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${r.new_years_to_fi ?? 'N/A'} → ${r.original_years_to_fi ?? 'N/A'}</div>
+                            <div class="metric-label">New vs Original Years to FI</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Scenario Details</h2>
+                        <table>
+                            ${Object.entries(r.details).map(([k, v]) => `<tr><td>${k}</td><td>${typeof v === 'number' ? formatCurrency(v) : v}</td></tr>`).join('')}
+                        </table>
+                    </div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to simulate. Ensure API server is running.');
+            }
+        }
+
+        // Tax
+        async function runTax() {
+            const container = 'taxResults';
+            showLoading(container);
+            try {
+                const payload = {
+                    annual_income: getVal('taxIncome'),
+                    regime: document.getElementById('taxRegime').value,
+                    age: 30,
+                    section_80c: getVal('tax80c'),
+                    section_80d: getVal('tax80d'),
+                    section_80ccd_1b: getVal('taxNps'),
+                    section_24b: getVal('taxHome'),
+                };
+                const res = await fetch(API + '/api/v1/tax/calculate', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                document.getElementById(container).innerHTML = `
+                    <div class="grid-4">
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(data.total_tax)}</div>
+                            <div class="metric-label">Total Tax</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${formatPercent(data.effective_tax_rate)}</div>
+                            <div class="metric-label">Effective Tax Rate</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(data.taxable_income)}</div>
+                            <div class="metric-label">Taxable Income</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">₹${formatCurrency(data.income_after_tax)}</div>
+                            <div class="metric-label">Income After Tax</div>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h2>Tax Breakdown</h2>
+                            <table>
+                                <tr><td>Gross Income</td><td>₹${formatCurrency(data.gross_income)}</td></tr>
+                                <tr><td>Total Deductions</td><td>₹${formatCurrency(data.total_deductions)}</td></tr>
+                                <tr><td>Taxable Income</td><td>₹${formatCurrency(data.taxable_income)}</td></tr>
+                                <tr><td>Tax Before Cess</td><td>₹${formatCurrency(data.tax_before_cess)}</td></tr>
+                                <tr><td>Education Cess</td><td>₹${formatCurrency(data.education_cess)}</td></tr>
+                                <tr><td><strong>Total Tax</strong></td><td><strong>₹${formatCurrency(data.total_tax)}</strong></td></tr>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <h2>Optimization Suggestions</h2>
+                            ${data.optimization_suggestions.map(s => `
+                                <div class="recommendation">
+                                    <h4>${s.suggestion}</h4>
+                                    <p>${s.description}</p>
+                                    ${s.potential_savings > 0 ? `<p style="color: var(--success);">Potential savings: ₹${formatCurrency(s.potential_savings)}</p>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to calculate tax. Ensure API server is running.');
+            }
+        }
+
+        async function compareTax() {
+            const container = 'taxResults';
+            showLoading(container);
+            try {
+                const payload = {
+                    annual_income: getVal('taxIncome'),
+                    regime: 'old',
+                    age: 30,
+                    section_80c: getVal('tax80c'),
+                    section_80d: getVal('tax80d'),
+                    section_80ccd_1b: getVal('taxNps'),
+                    section_24b: getVal('taxHome'),
+                };
+                const res = await fetch(API + '/api/v1/tax/compare-regimes', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                document.getElementById(container).innerHTML = `
+                    <div class="grid-2">
+                        <div class="card">
+                            <h2>Old Regime</h2>
+                            <table>
+                                <tr><td>Taxable Income</td><td>₹${formatCurrency(data.old_regime.taxable_income)}</td></tr>
+                                <tr><td>Total Tax</td><td>₹${formatCurrency(data.old_regime.total_tax)}</td></tr>
+                                <tr><td>Effective Rate</td><td>${formatPercent(data.old_regime.effective_rate)}</td></tr>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <h2>New Regime</h2>
+                            <table>
+                                <tr><td>Taxable Income</td><td>₹${formatCurrency(data.new_regime.taxable_income)}</td></tr>
+                                <tr><td>Total Tax</td><td>₹${formatCurrency(data.new_regime.total_tax)}</td></tr>
+                                <tr><td>Effective Rate</td><td>${formatPercent(data.new_regime.effective_rate)}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card" style="border-color: var(--accent);">
+                        <h2>Recommendation</h2>
+                        <p style="font-size: 18px; color: var(--accent); font-weight: 600;">
+                            ${data.recommended_regime === 'new' ? '✅' : '✅'} Choose <strong>${data.recommended_regime.toUpperCase()} REGIME</strong>
+                        </p>
+                        <p style="color: var(--text-secondary);">Potential savings: ₹${formatCurrency(data.savings_possible)}</p>
+                    </div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to compare regimes.');
+            }
+        }
+
+        // Roadmap
+        async function runRoadmap() {
+            const container = 'roadResults';
+            showLoading(container);
+            try {
+                const payload = {
+                    monthly_income: getVal('roadIncome'),
+                    monthly_expenses: getVal('roadExpenses'),
+                    current_savings: getVal('roadSavings'),
+                    current_investments: getVal('roadInvestments'),
+                    total_debt: getVal('roadDebt'),
+                    age: getVal('roadAge'),
+                    has_emergency_fund: document.getElementById('roadEmergency').checked,
+                };
+                const res = await fetch(API + '/api/v1/roadmap/generate', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                document.getElementById(container).innerHTML = `
+                    <div class="grid-3">
+                        <div class="card metric">
+                            <div class="metric-value">${data.current_phase}</div>
+                            <div class="metric-label">Current Phase</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${(data.overall_progress * 100).toFixed(0)}%</div>
+                            <div class="metric-label">Overall Progress</div>
+                        </div>
+                        <div class="card metric">
+                            <div class="metric-value">${data.estimated_fi_timeline}</div>
+                            <div class="metric-label">FI Timeline</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Your 6-Phase Roadmap</h2>
+                        ${data.phases.map(p => `
+                            <div class="phase-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <h4>${p.phase}</h4>
+                                    <span class="badge badge-${p.status}">${p.status}</span>
+                                </div>
+                                <p>${p.summary}</p>
+                                <p style="font-size: 12px; color: var(--text-secondary);">Target: ${p.target}</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${p.progress_pct}%"></div>
+                                </div>
+                                <p style="font-size: 12px; color: var(--text-secondary);">Progress: ${p.progress_pct}%</p>
+                                ${p.steps.map(s => `
+                                    <div style="margin-top: 8px; padding: 8px; background: var(--bg-secondary); border-radius: 6px;">
+                                        <p style="font-size: 13px; font-weight: 600;">${s.title}</p>
+                                        <p style="font-size: 12px; color: var(--text-secondary);">${s.description}</p>
+                                        <p style="font-size: 11px; color: var(--accent);">Duration: ${s.estimated_duration} | Priority: ${s.priority}</p>
+                                        ${s.action_items.map(a => `<div class="action-item">${a}</div>`).join('')}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="card">
+                        <h2>Personalized Tips</h2>
+                        ${data.personalized_tips.map(t => `<div class="action-item">${t}</div>`).join('')}
+                    </div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to generate roadmap.');
+            }
+        }
+
+        // Coach
+        async function runCoach() {
+            const container = 'coachResults';
+            showLoading(container);
+            try {
+                const payload = {
+                    monthly_income: getVal('coachIncome'),
+                    monthly_expenses: getVal('coachExpenses'),
+                    current_savings: getVal('coachSavings'),
+                    current_investments: getVal('coachInvestments'),
+                    total_debt: getVal('coachDebt'),
+                    age: getVal('coachAge'),
+                    risk_profile: document.getElementById('coachRisk').value,
+                    emergency_fund_months: getVal('coachEmergency'),
+                };
+                const res = await fetch(API + '/api/v1/coach', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                document.getElementById(container).innerHTML = `
+                    <div class="card" style="border-color: var(--accent); text-align: center;">
+                        <h2 style="font-size: 24px;">Freedom Score: ${data.overall_freedom_score}/100</h2>
+                        <p style="font-size: 18px; color: var(--accent); font-weight: 600; margin: 8px 0;">${data.freedom_stage}</p>
+                        <p style="color: var(--text-secondary);">${data.summary}</p>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h2>Financial Health</h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 12px;">Overall: <strong>${data.financial_health.overall_health}</strong></p>
+                            ${data.financial_health.recommendations.slice(0, 3).map(r => `
+                                <div class="recommendation ${r.priority}">
+                                    <h4>${r.title}</h4>
+                                    <p>${r.description}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="card">
+                            <h2>FI Projection</h2>
+                            <table>
+                                <tr><td>FI Number</td><td>₹${formatCurrency(data.fi_projection.fi_number)}</td></tr>
+                                <tr><td>Net Worth</td><td>₹${formatCurrency(data.fi_projection.current_net_worth)}</td></tr>
+                                <tr><td>Years to FI</td><td>${data.fi_projection.years_to_fi ?? 'N/A'}</td></tr>
+                                <tr><td>FI Date</td><td>${data.fi_projection.fi_date ?? 'N/A'}</td></tr>
+                                <tr><td>Savings Rate</td><td>${formatPercent(data.fi_projection.savings_rate)}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Priority Actions</h2>
+                        ${data.priority_actions.map(r => `
+                            <div class="recommendation ${r.priority}">
+                                <h4>${r.title}</h4>
+                                <p>${r.description}</p>
+                                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">${r.reasoning}</p>
+                                ${r.action_items.map(a => `<div class="action-item">${a}</div>`).join('')}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="disclaimer">${data.disclaimer}</div>
+                `;
+            } catch (e) {
+                showError(container, 'Failed to start coaching session.');
+            }
+        }
+
+        // Auto-run dashboard on load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(runDashboard, 500);
+        });
+    </script>
+</body>
+</html>
